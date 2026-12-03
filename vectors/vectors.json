@@ -1138,5 +1138,136 @@
         "sha256": "3241185a8ef02f7861900b8a7c1dea37f975d653281f9ade9d991e352cb5b5cb"
       }
     ]
+  },
+  "webhooks": {
+    "tolerance_s": 300,
+    "sign": [
+      {
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": 1614265330,
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20="
+      },
+      {
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": 1614265330,
+        "body": "",
+        "signature": "v1,r0cFZBilbMr/2z2Avxv5+d7g3LACjzRcXCOiVAdQKAk="
+      }
+    ],
+    "verify": [
+      {
+        "name": "valid",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": true
+      },
+      {
+        "name": "valid at edge of tolerance",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265630,
+        "ok": true
+      },
+      {
+        "name": "too old",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265631,
+        "ok": false
+      },
+      {
+        "name": "too new",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265029,
+        "ok": false
+      },
+      {
+        "name": "tampered body",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"} ",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": false
+      },
+      {
+        "name": "wrong id",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_other",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": false
+      },
+      {
+        "name": "wrong secret",
+        "secret": "whsec_YW5vdGhlciBzZWNyZXQ=",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": false
+      },
+      {
+        "name": "rotated: second signature matches",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,AAAA v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": true
+      },
+      {
+        "name": "unknown version ignored",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v2,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": false
+      },
+      {
+        "name": "non-numeric timestamp",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "abc",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "v1,28jVwzv/4AofCSsaQig6elkqDETbWFDIJy7V2hRNK20=",
+        "now": 1614265330,
+        "ok": false
+      },
+      {
+        "name": "empty signature header",
+        "secret": "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",
+        "id": "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W",
+        "timestamp": "1614265330",
+        "body": "{\"test\": 2432232314, \"note\": \"Guaraní €\"}",
+        "signature": "",
+        "now": 1614265330,
+        "ok": false
+      }
+    ]
   }
 }

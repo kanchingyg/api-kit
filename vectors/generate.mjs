@@ -1,7 +1,7 @@
 // Reference generator for vectors.json. JavaScript is the reference for canonical
 // JSON number formatting (RFC 8785 uses ECMAScript Number.toString).
 // Run: bun vectors/generate.mjs   (or node)
-import { createHash, pbkdf2Sync } from "node:crypto";
+import { createHash, createHmac, pbkdf2Sync } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
 const sha256 = (s) => createHash("sha256").update(s, "utf8").digest("hex");
@@ -253,12 +253,42 @@ const passwords = {
   token_hash: [{ token: "session-token-123", sha256: sha256("session-token-123") }],
 };
 
+// ---- outbound webhooks (Standard Webhooks, HMAC-SHA256)
+const whSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw";
+const whSign = (secret, id, ts, body) =>
+  "v1," + createHmac("sha256", Buffer.from(secret.slice(6), "base64")).update(`${id}.${ts}.${body}`, "utf8").digest("base64");
+const whId = "msg_2KWPBgLlAfxdpx2AI54pPJ85f4W";
+const whTs = 1614265330;
+const whBody = '{"test": 2432232314, "note": "Guaraní €"}';
+const goodSig = whSign(whSecret, whId, whTs, whBody);
+const whVerify = (name, o) => ({ name, secret: whSecret, id: whId, timestamp: String(whTs), body: whBody, signature: goodSig, now: whTs, ...o });
+const webhooks = {
+  tolerance_s: 300,
+  sign: [
+    { secret: whSecret, id: whId, timestamp: whTs, body: whBody, signature: goodSig },
+    { secret: whSecret, id: whId, timestamp: whTs, body: "", signature: whSign(whSecret, whId, whTs, "") },
+  ],
+  verify: [
+    whVerify("valid", { ok: true }),
+    whVerify("valid at edge of tolerance", { now: whTs + 300, ok: true }),
+    whVerify("too old", { now: whTs + 301, ok: false }),
+    whVerify("too new", { now: whTs - 301, ok: false }),
+    whVerify("tampered body", { body: whBody + " ", ok: false }),
+    whVerify("wrong id", { id: "msg_other", ok: false }),
+    whVerify("wrong secret", { secret: "whsec_" + Buffer.from("another secret").toString("base64"), ok: false }),
+    whVerify("rotated: second signature matches", { signature: "v1,AAAA " + goodSig, ok: true }),
+    whVerify("unknown version ignored", { signature: "v2," + goodSig.slice(3), ok: false }),
+    whVerify("non-numeric timestamp", { timestamp: "abc", ok: false }),
+    whVerify("empty signature header", { signature: "", ok: false }),
+  ],
+};
+
 const out = {
   spec_version: 1,
   keys, scopes, ratelimit, quota,
   canonical: canonicalVectors,
   if_none_match: ifNoneMatch,
-  retry, guard, envelope, formats, botshield, passwords,
+  retry, guard, envelope, formats, botshield, passwords, webhooks,
 };
 writeFileSync(new URL("./vectors.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
 console.log("wrote vectors.json");

@@ -124,10 +124,12 @@ fxapy let a monthly fallback page overwrite a newer daily snapshot.
 1. No `prev`: accept.
 2. `len(new) < len(prev) * min_keep_ratio` (0.7 by default): reject `too_few:<n>/<m>`.
 3. Any value moved more than `max_move` (0.20 by default) against its `prev` value: reject `moved:<code>`.
-4. **Escape hatch.** fxapy had none, so a real devaluation froze the data forever. A rejected update is still **forced through** when either:
-   - the same rejected candidate has been seen on `confirmations_needed` consecutive ticks (2 by default), so the caller stores a pending fingerprint (its canonical-JSON hash) and a count; or
+4. **Escape hatch.** fxapy had none, so a real devaluation froze the data forever. A `moved:<code>` rejection is still **forced through** when either:
+   - the same rejected candidate has been seen on `confirmations_needed` consecutive ticks (2 by default, counting the current one), so the caller stores a pending fingerprint (its canonical-JSON hash) and a count; or
    - `prev` is older than `max_prev_age_s` (6 h by default).
-   The result says `force:<reason>` so it gets logged.
+   The result says `force:<reason>` (for example `force:moved:ARS`) so it gets logged.
+   `too_few` rejections are **never** forced: a source that lost most of its rows is broken, not devalued.
+   `<code>` is the first offending code in sorted code order.
 
 **Job isolation.** Cron runs every job (official, secondary, market, …) even if an earlier one throws. Errors are collected and logged per job, and the tick still succeeds.
 
@@ -202,6 +204,13 @@ HTML pages, as with fxapy's site, also send `X-Frame-Options: DENY` and `X-Robot
 - Default 100,000 rounds, because Cloudflare Workers Web Crypto caps PBKDF2 at 100k iterations. Verify accepts any round count, and `needs_rehash` reports when the stored rounds are below the current default.
 - Session tokens are 32 random bytes. Only `sha256` of a token is stored.
 
-## 14. D1 schema
+## 14. Outbound webhooks (Standard Webhooks)
+
+- Headers: `webhook-id`, `webhook-timestamp` (Unix seconds), `webhook-signature`.
+- Secret: `whsec_<base64>`; the HMAC key is the base64-decoded part.
+- Signature: `v1,` + base64(HMAC-SHA256(key, `<id>.<timestamp>.<body>`)). The header may hold several space-separated signatures (key rotation); one match is enough. Versions other than `v1` are ignored.
+- Verify rejects timestamps more than 300 s from now (either direction) and compares signatures in constant time.
+
+## 15. D1 schema
 
 See `sql/0001_api_kit.sql`: `customers`, `api_keys`, `rate_limit_counters`, `usage_daily`.
