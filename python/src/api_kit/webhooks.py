@@ -54,7 +54,7 @@ def verify(
 ) -> bool:
     try:
         ts = int(timestamp)
-        expected = _mac(secret, msg_id, ts, body)
+        expected = _mac(secret, msg_id, timestamp.strip(), body)
     except (ValueError, TypeError, binascii.Error):
         return False
     if abs((time.time() if now is None else now) - ts) > tolerance_s:

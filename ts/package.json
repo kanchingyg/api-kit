@@ -1,0 +1,21 @@
+{
+  "name": "@kanchingyg/api-kit",
+  "version": "0.1.0",
+  "description": "Shared networking and security protocols for value APIs (keys, scopes, rate limits, quotas, ETags, ingest guards, webhooks). Web APIs only.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.6.0"
+  }
+}
